@@ -101,7 +101,7 @@ const {
 } = React;
 
 /* ============================================================
-   潤米 roomy 做貝果小遊戲 — v30
+   潤米 roomy 做貝果小遊戲 — v32
    ------------------------------------------------------------
    流程：選麵團 → 分割滾圓（滑切＋繞圈滾圓）→ 排氣擀平（來回擀）
         → 包餡成形（選內餡 → 由上往下捲 → 接圈捏合）→ 發酵 → 燙煮 → 視口味鋪料 → 烘烤 → 出餐
@@ -140,8 +140,8 @@ const GESTURE = {
   // 內餡：甩鍋左右來回累積距離
   tossSpeed: 0.3,
   // 甩鍋每毫秒最多算多遠（越小越要慢慢甩）
-  cheeseCut: 85,
-  // 內餡：每刀切乳酪要滑多長
+  cheeseCut: 100,
+  // 內餡：切乳酪要往上推多長
   tapsToFinish: 6,
   // 滾圓、擀平、擀開邊邊：也可以用點的，點幾下完成
   roundSpeed: 1.35,
@@ -172,8 +172,8 @@ const BRAND = {
 
 // ---- 優惠活動（統一優惠；優惠碼本身只在 LINE 給，不要寫在這裡） ----
 const COUPON = {
-  off: "100",
-  // 不限金額折 100
+  off: "50",
+  // 不限金額折 50
   keyword: "潤小米",
   // LINE 後台「關鍵字自動回應」要設同一個字
   line: "https://lin.ee/o2CDao0" // 官方 LINE @roomy.tw
@@ -4264,7 +4264,8 @@ function FillingMaker({
     } else if (now() === "cut") {
       setPos(q);
       const line = CUT_X;
-      if (Math.abs(q.x - line) < 24 && dy > 0) r.acc += dy;else if (Math.abs(q.x - line) > 30 && r.acc > 8) {
+      if (Math.abs(q.x - line) < 24 && dy < 0) r.acc -= dy; // 刀子從下方往上推
+      else if (Math.abs(q.x - line) > 30 && r.acc > 8) {
         r.acc = 0;
         onMistake("切歪了！沿著虛線切");
       }
@@ -4318,7 +4319,7 @@ function FillingMaker({
     fold: "繞圈把" + recipe.powder + "拌勻",
     oil: "把葵花油倒進去",
     blend: "再繞圈拌勻，做成" + filling.name,
-    cut: "沿著虛線往下滑，切下一條乳酪",
+    cut: "沿著虛線往上推，切下一條乳酪",
     place: "把乳酪條放到麵皮上"
   };
   const hint = HINTS[step];
@@ -4922,35 +4923,73 @@ function FillingMaker({
     strokeLinecap: "round",
     strokeDasharray: "1 13"
   }), p < 1 && (() => {
-    const kx = pos ? pos.x : CUT_X,
-      ky = pos ? pos.y : 42;
-    return /*#__PURE__*/React.createElement(React.Fragment, null, !pos && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(GuideArrow, {
-      d: "M226 70V150"
+    const kx = pos ? Math.max(CUT_X - 44, Math.min(CUT_X + 44, pos.x)) : CUT_X,
+      ky = 158 - p * 112;
+    return /*#__PURE__*/React.createElement(React.Fragment, null, p > 0.02 && /*#__PURE__*/React.createElement("path", {
+      d: "M" + CUT_X + " " + Math.max(56, ky + 4).toFixed(1) + "V168",
+      stroke: "#b98f45",
+      strokeWidth: 3,
+      strokeLinecap: "round"
+    }), !pos && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(GuideArrow, {
+      d: "M226 164V84"
     }), /*#__PURE__*/React.createElement(ArrowHead, {
       x: 226,
-      y: 156,
-      rot: 0
+      y: 78,
+      rot: 180
     })), /*#__PURE__*/React.createElement("g", {
-      transform: "translate(" + kx.toFixed(1) + " " + (ky - 8).toFixed(1) + ")"
+      transform: "translate(" + kx.toFixed(1) + " " + ky.toFixed(1) + ")"
     }, /*#__PURE__*/React.createElement("path", {
-      d: "M-5-58h13V8Q-5 6-5-8Z",
+      d: "M-1 0Q12 12 13 30V60H-1Z",
       fill: "#5a3010",
       opacity: 0.2,
-      transform: "translate(5 5)"
-    }), /*#__PURE__*/React.createElement("path", {
-      d: "M-6-62h14V6Q-6 4-6-10Z",
-      fill: "url(#mk-steel)",
-      stroke: "#7d868c",
-      strokeWidth: 1.5
+      transform: "translate(5 6)"
     }), /*#__PURE__*/React.createElement("rect", {
-      x: "-7",
-      y: "-104",
+      x: "0",
+      y: "58",
       width: "16",
       height: "44",
-      rx: "6",
+      rx: "7",
+      fill: "#5a3010",
+      opacity: 0.2,
+      transform: "translate(4 5)"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M-4 0Q10 12 11 30V60H-4Z",
+      fill: "url(#mk-steel)",
+      stroke: "#7d868c",
+      strokeWidth: 1.5,
+      strokeLinejoin: "round"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M-1 12V54",
+      stroke: "#fff",
+      strokeWidth: 2,
+      strokeLinecap: "round",
+      opacity: 0.9
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "-6",
+      y: "56",
+      width: "19",
+      height: "7",
+      rx: "2.500",
+      fill: "#8d979d"
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: "-5",
+      y: "61",
+      width: "17",
+      height: "42",
+      rx: "7",
       fill: "#a8683a",
       stroke: "#74431f",
       strokeWidth: 1.5
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "3.500",
+      cy: "73",
+      r: "2",
+      fill: "#f0d3b0"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "3.500",
+      cy: "90",
+      r: "2",
+      fill: "#f0d3b0"
     })));
   })()), step === "place" && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement(Flour, null), /*#__PURE__*/React.createElement("rect", {
     x: "35",
@@ -6210,7 +6249,7 @@ function App() {
     }, "開始開店"), /*#__PURE__*/React.createElement("button", {
       className: "rm-btn rm-btn-ghost",
       onClick: () => setShowHelp(true)
-    }, "怎麼玩"), /*#__PURE__*/React.createElement("small", null, best > 0 ? "本次最高分 " + best : "一輪 " + ROUND_SECONDS + " 秒", "・v30"))), showHelp && /*#__PURE__*/React.createElement("div", {
+    }, "怎麼玩"), /*#__PURE__*/React.createElement("small", null, best > 0 ? "本次最高分 " + best : "一輪 " + ROUND_SECONDS + " 秒", "・v32"))), showHelp && /*#__PURE__*/React.createElement("div", {
       className: "rm-help",
       role: "dialog",
       "aria-label": "怎麼玩"

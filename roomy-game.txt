@@ -101,7 +101,7 @@ const {
 } = React;
 
 /* ============================================================
-   潤米 roomy 做貝果小遊戲 — v29
+   潤米 roomy 做貝果小遊戲 — v30
    ------------------------------------------------------------
    流程：選麵團 → 分割滾圓（滑切＋繞圈滾圓）→ 排氣擀平（來回擀）
         → 包餡成形（選內餡 → 由上往下捲 → 接圈捏合）→ 發酵 → 燙煮 → 視口味鋪料 → 烘烤 → 出餐
@@ -126,8 +126,12 @@ const GESTURE = {
   // 滾圓需要繞幾圈
   rollDistance: 520,
   // 擀麵來回滑動累積距離
-  wrapDistance: 150,
-  // 由上往下捲的滑動距離
+  wrapRolls: 5,
+  // 捲麵皮：分幾下捲完（滑一下或點一下捲一圈）
+  wrapStroke: 24,
+  // 每捲一下手指要往下滑多遠
+  wrapBeat: 260,
+  // 兩下之間至少隔幾毫秒，才有一下一下的節奏
   stirTurns: 2.5,
   // 內餡：水和糖攪拌幾圈
   blendTurns: 3,
@@ -2155,7 +2159,8 @@ function PrepCanvas(props) {
     h = lerp(140, 58, wrapP),
     sx = lerp(42, 30, wrapP),
     sw = lerp(196, 220, wrapP);
-  const rollH = lerp(10, 58, wrapP);
+  const rollH = lerp(10, 58, wrapP),
+    turn = wrapP * GESTURE.wrapRolls % 1; // turn：這一下捲到哪裡
 
   // 阻力：手指走得比麵團快時，麵團被拉長、往手指方向偏
   const pull = (cx, cy) => {
@@ -2621,11 +2626,18 @@ function PrepCanvas(props) {
     height: rollH,
     rx: Math.min(rollH / 2, 29),
     fill: "url(#rm-roll)"
-  }), wrapP > 0.9 && /*#__PURE__*/React.createElement(React.Fragment, null, spiral(sx + 14, 126, 0.9), spiral(sx + sw - 14, 126, 0.9)), wrapP < 0.05 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(GuideArrow, {
-    d: "M140,66 V142"
+  }), wrapP > 0.9 && /*#__PURE__*/React.createElement(React.Fragment, null, spiral(sx + 14, 126, 0.9), spiral(sx + sw - 14, 126, 0.9)), turn > 0.04 && turn < 0.96 && /*#__PURE__*/React.createElement("path", {
+    d: "M" + (sx + 10) + "," + (top + rollH * turn) + " Q140," + (top + rollH * turn + 7) + " " + (sx + sw - 10) + "," + (top + rollH * turn),
+    fill: "none",
+    stroke: edge,
+    strokeWidth: 4,
+    strokeLinecap: "round",
+    opacity: 0.5 * Math.sin(turn * Math.PI)
+  }), h - rollH > 34 && (turn < 0.04 || turn > 0.96) && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement(GuideArrow, {
+    d: "M140," + (top + rollH + 4) + " v" + Math.min(46, h - rollH - 22).toFixed(1)
   }), /*#__PURE__*/React.createElement(ArrowHead, {
     x: 140,
-    y: 148,
+    y: top + rollH + 10 + Math.min(46, h - rollH - 22),
     rot: 0
   }))), mode === "press" && (() => {
     const pw = lerp(28, 46, pressP),
@@ -5324,6 +5336,9 @@ function App() {
     roundAcc: 0,
     flatAcc: 0,
     wrapAcc: 0,
+    rolls: 0,
+    rollAt: 0,
+    rolled: false,
     pressAcc: 0,
     turnTo: 0,
     turnAt: 0,
@@ -5456,6 +5471,7 @@ function App() {
     s.roundAcc = 0;
     s.flatAcc = 0;
     s.wrapAcc = 0;
+    s.rolls = 0;
     s.pressAcc = 0;
     s.pinches = 0;
     setPinches(0);
@@ -5835,6 +5851,9 @@ function App() {
     s.last = p;
     s.lastAngle = null;
     s.startX = p.x;
+    s.rolled = false;
+    s.wrapAcc = 0;
+    s.wrapBack = 0;
     if (ptrs.current.size === 2) {
       const [a, b] = Array.from(ptrs.current.values());
       s.pinchStart = Math.hypot(a.x - b.x, a.y - b.y);
@@ -5875,6 +5894,37 @@ function App() {
         award("fill", "接得超美！", spilled.current > 5 ? 1 : 0, pickedFilling ? (RECIPES[pickedFilling.id] ? HANDMADE_SECONDS : 0) + (LAYERS[pickedFilling.id]?.length ?? 0) * LAY_SECONDS : 0);
         later(() => setStep("proof"), 1200);
       }
+    }
+  };
+
+  // 捲一下：麵皮往下翻一圈、頓一下，再等下一下
+  const rollOnce = () => {
+    const s = g.current,
+      t0 = gameNow();
+    if (s.rolls >= GESTURE.wrapRolls || t0 - s.rollAt < GESTURE.wrapBeat) return;
+    const n = s.rolls += 1,
+      end = n >= GESTURE.wrapRolls;
+    s.rollAt = t0;
+    s.rolled = true;
+    s.wrapAcc = 0;
+    s.wrapBack = 0;
+    Sound.sfx("squish");
+    buzz(end ? 26 : 16);
+    const tick = () => {
+      if (s.rolls !== n) return; // 重來或已經捲下一下
+      const k = clamp01((gameNow() - t0) / 210),
+        q = k - 1;
+      setWrapP((n - 1 + (k < 1 ? 1 + 2.9 * q * q * q + 1.9 * q * q : 1)) / GESTURE.wrapRolls);
+      if (k < 1) gameFrame(tick);
+    };
+    gameFrame(tick);
+    if (end) {
+      lockUntil.current = t0 + 1200;
+      later(() => showPraise("捲得超紮實！"), 210);
+      later(() => {
+        setPin(null);
+        setFillStage(4);
+      }, 1200);
     }
   };
   const onPtrMove = e => {
@@ -5942,21 +5992,15 @@ function App() {
         y: Math.max(30, Math.min(196, p.y))
       };
     } else if (step === "fill" && fillStage === 1 && wrapP < 1) {
-      // 捲起：由上往下滑
-      if (dy > 0) s.wrapAcc += dy;else if ((s.wrapBack -= dy) > 70) {
+      // 捲起：往下滑一下捲一圈；一直滑也會照節奏一下一下捲
+      if (dy > 0) {
+        s.wrapAcc = Math.min(GESTURE.wrapStroke, s.wrapAcc + dy);
+        s.wrapBack = 0;
+      } else if ((s.wrapBack -= dy) > 90) {
         s.wrapBack = 0;
         fail("方向反了！由上往下捲");
       }
-      const prog = clamp01(s.wrapAcc / GESTURE.wrapDistance);
-      setWrapP(prog);
-      if (prog >= 1) {
-        lockUntil.current = gameNow() + 1000;
-        showPraise("捲得超紮實！");
-        later(() => {
-          setPin(null);
-          setFillStage(4);
-        }, 1000);
-      }
+      if (s.wrapAcc >= GESTURE.wrapStroke) rollOnce();
     } else if (step === "fill" && fillStage === 4 && pressP < 1) {
       if (p.x < 110) fail("擀太裡面了，只擀右邊這端");
       // 擀開邊邊：擀麵棍在右端上下推
@@ -5985,12 +6029,13 @@ function App() {
         later(() => setFillStage(5), 700);
       }
     }
-    if (Math.hypot(dx, dy) > 1.5 && step === "fill" && (fillStage === 1 || fillStage === 2)) Sound.sfx("rub", 0.17);
+    if (Math.hypot(dx, dy) > 1.5 && step === "fill" && fillStage === 2) Sound.sfx("rub", 0.17);
     s.last = p;
   };
   const onPtrUp = e => {
     ptrs.current.delete(e.pointerId);
     const s = g.current;
+    if (e.type === "pointerup" && step === "fill" && fillStage === 1 && !s.rolled && s.wrapBack < 12 && s.active && !ruinedRef.current && gameNow() >= lockUntil.current) rollOnce(); // 點一下也捲一圈
     if (ptrs.current.size === 0) {
       s.active = false;
       s.last = null;
@@ -6165,7 +6210,7 @@ function App() {
     }, "開始開店"), /*#__PURE__*/React.createElement("button", {
       className: "rm-btn rm-btn-ghost",
       onClick: () => setShowHelp(true)
-    }, "怎麼玩"), /*#__PURE__*/React.createElement("small", null, best > 0 ? "本次最高分 " + best : "一輪 " + ROUND_SECONDS + " 秒", "・v29"))), showHelp && /*#__PURE__*/React.createElement("div", {
+    }, "怎麼玩"), /*#__PURE__*/React.createElement("small", null, best > 0 ? "本次最高分 " + best : "一輪 " + ROUND_SECONDS + " 秒", "・v30"))), showHelp && /*#__PURE__*/React.createElement("div", {
       className: "rm-help",
       role: "dialog",
       "aria-label": "怎麼玩"
@@ -6247,7 +6292,7 @@ function App() {
     progress = flatP;
   }
   if (step === "fill") {
-    hint = fillStage === 0 ? "客人要包什麼內餡？" : fillStage === 1 ? wrapP < 1 ? "由上往下滑，把麵皮捲起來" : "捲好了！" : fillStage === 4 ? pressP < 1 ? "點 6 下或上下推，擀開邊邊" : "擀開了！" : fillStage === 5 ? pinches < PINCHES ? "點圈圈捏緊接縫 " + pinches + " / " + PINCHES : "捏好了！" : joinP < 1 ? "兩端由上往下彎，包起來接好" : "接好了！";
+    hint = fillStage === 0 ? "客人要包什麼內餡？" : fillStage === 1 ? wrapP < 1 ? "一下一下往下捲 " + Math.min(GESTURE.wrapRolls, Math.round(wrapP * GESTURE.wrapRolls)) + " / " + GESTURE.wrapRolls : "捲好了！" : fillStage === 4 ? pressP < 1 ? "點 6 下或上下推，擀開邊邊" : "擀開了！" : fillStage === 5 ? pinches < PINCHES ? "點圈圈捏緊接縫 " + pinches + " / " + PINCHES : "捏好了！" : joinP < 1 ? "兩端由上往下彎，包起來接好" : "接好了！";
     progress = fillStage === 1 ? wrapP : fillStage === 4 ? pressP : fillStage === 5 ? pinches / PINCHES : fillStage === 2 ? joinP : null;
   }
   if (step === "proof") {

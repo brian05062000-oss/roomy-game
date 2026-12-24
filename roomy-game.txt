@@ -101,7 +101,7 @@ const {
 } = React;
 
 /* ============================================================
-   潤米 roomy 做貝果小遊戲 — v33
+   潤米 roomy 做貝果小遊戲 — v34
    ------------------------------------------------------------
    流程：選麵團 → 分割滾圓（滑切＋繞圈滾圓）→ 排氣擀平（來回擀）
         → 包餡成形（選內餡 → 由上往下捲 → 接圈捏合）→ 發酵 → 燙煮 → 視口味鋪料 → 烘烤 → 出餐
@@ -862,7 +862,7 @@ function ringPath(cx, cy, outer, inner, sq = 0.94) {
 }
 
 // ---- 玩法說明（順序對應 STEPS）----
-const HOWTO = ["照訂單選麵團", "切開，點 6 下滾圓", "來回滑動擀麵棍", "捲起來、接圈捏緊", "數到秒數就拿出來", "到「剛好」就撈起", "", "烤到金黃就出爐", "切開看看，交給客人"];
+const HOWTO = ["照訂單選麵團", "切開，點 6 下滾圓", "點 6 下，擀平它", "捲起來、接圈捏緊", "數到秒數就拿出來", "到「剛好」就撈起", "", "烤到金黃就出爐", "切開看看，交給客人"];
 
 // ============================================================
 // 音樂與音效：全部用 Web Audio 即時合成，原創旋律、沒有音檔
@@ -1982,6 +1982,36 @@ function GuideArrow({
     strokeDasharray: "10 8"
   }));
 }
+// 點這裡：會按下去的手指，滑動在 App 內建視窗容易誤關，所以都提示用點的
+const TapMark = ({
+  x,
+  y
+}) => /*#__PURE__*/React.createElement("g", {
+  transform: "translate(" + x + " " + y + ")",
+  style: {
+    pointerEvents: "none"
+  }
+}, /*#__PURE__*/React.createElement("circle", {
+  r: "15",
+  fill: BRAND.guide,
+  fillOpacity: 0.25,
+  stroke: "#fff",
+  strokeWidth: 6,
+  className: "rm-tapring"
+}), /*#__PURE__*/React.createElement("circle", {
+  r: "15",
+  fill: "none",
+  stroke: BRAND.guide,
+  strokeWidth: 3.5,
+  className: "rm-tapring"
+}), /*#__PURE__*/React.createElement("path", {
+  className: "rm-tapfinger",
+  d: "M-6 6a6 6 0 0 1 12 0V24L20 28Q27 30 26 37L23 54H0L-14 38Q-17 32-11 30L-6 33Z",
+  fill: "#fffaf0",
+  stroke: INK,
+  strokeWidth: 3,
+  strokeLinejoin: "round"
+}));
 function ArrowHead({
   x,
   y,
@@ -2376,13 +2406,10 @@ function PrepCanvas(props) {
     stroke: shade(f.dough, -0.5),
     strokeWidth: 5,
     strokeLinecap: "round"
-  }), !knife && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(GuideArrow, {
-    d: "M196,72 V158"
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 196,
-    y: 164,
-    rot: 0
-  })), /*#__PURE__*/React.createElement(BenchScraper, {
+  }), !knife && /*#__PURE__*/React.createElement(TapMark, {
+    x: 140,
+    y: 118
+  }), /*#__PURE__*/React.createElement(BenchScraper, {
     x: knife ? knife.x : 140,
     y: knife ? knife.y - 36 : 28,
     tilt: knife ? -4 : 0
@@ -2478,25 +2505,10 @@ function PrepCanvas(props) {
     fill: "#fff",
     opacity: 0.25 + roundP * 0.35,
     transform: "rotate(-32 110 96)"
-  })), roundP === 0 && /*#__PURE__*/React.createElement("g", {
-    className: "rm-orbit"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M132 78a44 44 0 1 1-38 22",
-    fill: "none",
-    stroke: "#fff",
-    strokeWidth: 11,
-    strokeLinecap: "round"
-  }), /*#__PURE__*/React.createElement("path", {
-    d: "M132 78a44 44 0 1 1-38 22",
-    fill: "none",
-    stroke: BRAND.guide,
-    strokeWidth: 5.5,
-    strokeLinecap: "round"
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 96,
-    y: 95,
-    rot: 208
-  }))), mode === "flatten" && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("g", {
+  })), roundP === 0 && /*#__PURE__*/React.createElement(TapMark, {
+    x: 132,
+    y: 116
+  })), mode === "flatten" && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("g", {
     transform: pull(140, 126)
   }, /*#__PURE__*/React.createElement("rect", {
     x: 145 - fw / 2,
@@ -2529,17 +2541,10 @@ function PrepCanvas(props) {
     rx: fw / 2 - 8,
     ry: fh / 2 - 8,
     n: 30
-  })), flatP < 0.05 && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement(GuideArrow, {
-    d: "M246,86 V166"
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 246,
-    y: 80,
-    rot: 180
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 246,
-    y: 172,
-    rot: 0
-  })), /*#__PURE__*/React.createElement(RollingPin, {
+  })), flatP < 0.05 && /*#__PURE__*/React.createElement(TapMark, {
+    x: 140,
+    y: 152
+  }), /*#__PURE__*/React.createElement(RollingPin, {
     x: pin ? pin.x : 140,
     y: pin ? pin.y : 126
   })), mode === "sheet" && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("rect", {
@@ -2634,13 +2639,10 @@ function PrepCanvas(props) {
     strokeWidth: 4,
     strokeLinecap: "round",
     opacity: 0.5 * Math.sin(turn * Math.PI)
-  }), h - rollH > 34 && (turn < 0.04 || turn > 0.96) && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement(GuideArrow, {
-    d: "M140," + (top + rollH + 4) + " v" + Math.min(46, h - rollH - 22).toFixed(1)
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 140,
-    y: top + rollH + 10 + Math.min(46, h - rollH - 22),
-    rot: 0
-  }))), mode === "press" && (() => {
+  }), wrapP < 0.95 && (turn < 0.04 || turn > 0.96) && /*#__PURE__*/React.createElement(TapMark, {
+    x: 212,
+    y: Math.round(top + rollH + 12)
+  })), mode === "press" && (() => {
     const pw = lerp(28, 46, pressP),
       tip = lerp(250, 276, pressP); // 右端擀扁
     const body = "M58,96 H188 C206,96 208," + (125 - pw) + " 230," + (125 - pw) + " C" + (tip - 8) + "," + (125 - pw) + " " + tip + "," + (125 - pw * 0.5) + " " + tip + ",125 C" + tip + "," + (125 + pw * 0.5) + " " + (tip - 8) + "," + (125 + pw) + " 230," + (125 + pw) + " C208," + (125 + pw) + " 206,154 188,154 H58 A29,29 0 0 1 58,96 Z";
@@ -2685,17 +2687,10 @@ function PrepCanvas(props) {
       strokeWidth: 2.5,
       strokeLinecap: "round",
       opacity: 0.5
-    }), spiral(44, 126, 0.9), pressP < 0.05 && !pin && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement(GuideArrow, {
-      d: "M176,88 V162"
-    }), /*#__PURE__*/React.createElement(ArrowHead, {
-      x: 176,
-      y: 82,
-      rot: 180
-    }), /*#__PURE__*/React.createElement(ArrowHead, {
-      x: 176,
-      y: 168,
-      rot: 0
-    })), pressP < 1 && /*#__PURE__*/React.createElement("g", {
+    }), spiral(44, 126, 0.9), pressP < 0.05 && !pin && /*#__PURE__*/React.createElement(TapMark, {
+      x: 238,
+      y: 146
+    }), pressP < 1 && /*#__PURE__*/React.createElement("g", {
       transform: "translate(238 " + (pin ? pin.y : 125).toFixed(1) + ") scale(.52)"
     }, /*#__PURE__*/React.createElement(RollingPin, {
       x: 0,
@@ -2775,19 +2770,10 @@ function PrepCanvas(props) {
     strokeWidth: 3,
     strokeDasharray: "6 5",
     className: "rm-flow"
-  })), joinP < 0.3 && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement(GuideArrow, {
-    d: "M36,166 C40,202 70,218 104,216"
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 110,
-    y: 215,
-    rot: -96
-  }), /*#__PURE__*/React.createElement(GuideArrow, {
-    d: "M244,172 C240,204 210,218 176,216"
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 170,
-    y: 215,
-    rot: 96
-  }))) : /*#__PURE__*/React.createElement("g", {
+  })), joinP < 0.3 && /*#__PURE__*/React.createElement(TapMark, {
+    x: 140,
+    y: 158
+  })) : /*#__PURE__*/React.createElement("g", {
     className: "rm-pop"
   }, ring(0, false))), mode === "pinch" && /*#__PURE__*/React.createElement("g", null, ring(pinches / PINCHES, squeeze), pinches < PINCHES && !squeeze && /*#__PURE__*/React.createElement("circle", {
     cx: 140 + PINCH_X[pinches],
@@ -3202,6 +3188,8 @@ function ToppingStage({
   const [hand, setHand] = useState(null);
   const svg = useRef(null);
   const s = useRef({
+    from: null,
+    far: 0,
     down: false,
     at: 0,
     hit: Array(12).fill(0),
@@ -3224,6 +3212,14 @@ function ToppingStage({
       dy = q.y - 104,
       d = Math.hypot(dx, dy),
       now = gameNow();
+    if (!r.from) {
+      r.from = {
+        x: q.x,
+        y: q.y
+      };
+      r.far = 0;
+    }
+    r.far = Math.max(r.far, Math.hypot(q.x - r.from.x, q.y - r.from.y));
     setHand({
       x: q.x,
       y: q.y
@@ -3261,10 +3257,48 @@ function ToppingStage({
       onDone();
     }
   };
+  // 點一下鋪滿附近三格
+  const up = () => {
+    const r = s.current,
+      f = r.from;
+    r.down = false;
+    r.from = null;
+    setHand(null);
+    if (!f || r.done || r.far > 10) return;
+    const dx = f.x - 140,
+      dy = f.y - 104,
+      d = Math.hypot(dx, dy);
+    if (d < 16 || d > 118) return;
+    const c = Math.floor((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2) * 12) % 12;
+    const add = [];
+    [11, 0, 1].forEach(o => {
+      const k = (c + o) % 12;
+      for (; r.hit[k] < 4; r.hit[k]++) for (let n = 0; n < 2; n++) {
+        const g = (k + Math.random()) / 12 * Math.PI * 2 - Math.PI,
+          l = 36 + Math.random() * 36;
+        add.push({
+          x: 140 + Math.cos(g) * l,
+          y: 104 + Math.sin(g) * l,
+          r: Math.random() * 360
+        });
+      }
+    });
+    if (!add.length) return;
+    setBits(b => b.concat(add));
+    Sound.sfx("sprinkle");
+    buzz(10);
+    const p = r.hit.reduce((v, n) => v + n, 0) / 48;
+    onProgress(p);
+    if (p >= 1) {
+      r.done = true;
+      onDone();
+    }
+  };
   return /*#__PURE__*/React.createElement("div", {
     className: "rm-stage",
     "data-stage": "top",
     onPointerDown: e => {
+      s.current.from = null;
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
       } catch {/* ignore */}
@@ -3272,12 +3306,10 @@ function ToppingStage({
       move(e);
     },
     onPointerMove: move,
-    onPointerUp: () => {
-      s.current.down = false;
-      setHand(null);
-    },
+    onPointerUp: up,
     onPointerCancel: () => {
       s.current.down = false;
+      s.current.from = null;
       setHand(null);
     }
   }, /*#__PURE__*/React.createElement("svg", {
@@ -3333,28 +3365,10 @@ function ToppingStage({
       strokeWidth: "1.4",
       pointerEvents: "none"
     });
-  }), !bits.length && !hand && /*#__PURE__*/React.createElement("g", {
-    className: "rm-orbit",
-    style: {
-      transformOrigin: "140px 104px"
-    }
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M140 52a52 52 0 1 1-45 26",
-    fill: "none",
-    stroke: "#fff",
-    strokeWidth: 11,
-    strokeLinecap: "round"
-  }), /*#__PURE__*/React.createElement("path", {
-    d: "M140 52a52 52 0 1 1-45 26",
-    fill: "none",
-    stroke: BRAND.guide,
-    strokeWidth: 5.5,
-    strokeLinecap: "round"
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 97,
-    y: 73,
-    rot: 208
-  })), /*#__PURE__*/React.createElement("g", {
+  }), !bits.length && !hand && /*#__PURE__*/React.createElement(TapMark, {
+    x: 207,
+    y: 104
+  }), /*#__PURE__*/React.createElement("g", {
     transform: "translate(250 200)"
   }, /*#__PURE__*/React.createElement("ellipse", {
     cx: "4",
@@ -3464,7 +3478,7 @@ function CouponClaim() {
   }, "無法自動複製，請在 LINE 手動輸入「", COUPON.keyword, "」。"), /*#__PURE__*/React.createElement("a", {
     className: "rm-btn rm-line",
     href: COUPON.line,
-    target: "_blank",
+    target: IN_APP ? "_top" : "_blank",
     rel: "noopener noreferrer",
     onClick: () => track("RoomyLineClick")
   }, "加 LINE 領 $", COUPON.off, " 折價券"));
@@ -4082,9 +4096,59 @@ function FillingMaker({
     }
     return list;
   });
+  // 點一下做一段：攪拌 6 下、甩鍋 5 下、切乳酪 3 下
+  const nudge = () => {
+    const r = s.current,
+      q = now(),
+      t0 = gameNow(),
+      from = r.acc;
+    const total = q === "toss" ? GESTURE.tossDistance : q === "cut" ? GESTURE.cheeseCut : Math.PI * 2 * (q === "blend" ? GESTURE.blendTurns : GESTURE.stirTurns);
+    const add = total / (q === "toss" ? 5 : q === "cut" ? 3 : 6) + 0.01,
+      ms = q === "toss" ? 380 : 230;
+    r.busy = true;
+    Sound.sfx(q === "cut" ? "cut" : "stir");
+    buzz(10);
+    if (q === "toss") setFlips(v => v + 1);
+    let done = 0;
+    const tick = () => {
+      const k = clamp01((gameNow() - t0) / ms),
+        w = 1 - (1 - k) * (1 - k);
+      r.acc = from + add * w;
+      setP(clamp01(r.acc / total));
+      if (q === "toss") setPos({
+        x: 126 + 52 * Math.sin(k * Math.PI * 2),
+        y: 112
+      });else if (q !== "cut") {
+        const a = r.acc;
+        setRot(v => v + add * (w - done));
+        setPos({
+          x: 126 + 42 * Math.cos(a),
+          y: 112 + 42 * Math.sin(a)
+        });
+      }
+      done = w;
+      if (k < 1) {
+        r.frame = gameFrame(tick);
+        return;
+      }
+      r.busy = false;
+      setPos(null);
+      if (r.acc >= total) {
+        if (q === "cut") r.cuts = 1;
+        next(q === "cut" ? "切得好整齊！" : q === "blend" || q === "toss" ? filling.name + "完成！" : null, q === "cut" ? 750 : q === "blend" || q === "toss" ? 1000 : 350);
+      }
+    };
+    r.frame = gameFrame(tick);
+  };
   const [flips, setFlips] = useState(0); // 甩鍋：乳酪丁翻了幾次
   const svg = useRef(null);
   const s = useRef({
+    frame: 0,
+    from: {
+      x: 0,
+      y: 0
+    },
+    far: 0,
     at: 0,
     phase: 0,
     acc: 0,
@@ -4097,7 +4161,10 @@ function FillingMaker({
     placed: 0,
     timer: 0
   });
-  useEffect(() => () => gameCancel(s.current.timer), []);
+  useEffect(() => () => {
+    gameCancel(s.current.timer);
+    cancelGameFrame(s.current.frame);
+  }, []);
   const next = (text, wait) => {
     const r = s.current;
     r.busy = true;
@@ -4181,6 +4248,8 @@ function FillingMaker({
     r.last = q;
     r.ang = null;
     r.grab = false;
+    r.from = q;
+    r.far = 0;
     if (now() === "oil") {
       if (Math.hypot(q.x - 140, q.y - 190) < 56) {
         r.grab = true;
@@ -4215,6 +4284,7 @@ function FillingMaker({
     const q = at(e),
       dx = q.x - r.last.x,
       dy = q.y - r.last.y;
+    r.far = Math.max(r.far, Math.hypot(q.x - r.from.x, q.y - r.from.y));
     if (recipe.kind === "mix") {
       if (now() === "oil") {
         if (r.grab) {
@@ -4266,7 +4336,7 @@ function FillingMaker({
       setPos(q);
       const line = CUT_X;
       if (Math.abs(q.x - line) < 24 && dy < 0) r.acc -= dy; // 刀子從下方往上推
-      else if (Math.abs(q.x - line) > 30 && r.acc > 8) {
+      else if (Math.abs(q.x - line) > 30 && r.acc > 8 && r.far > 14) {
         r.acc = 0;
         onMistake("切歪了！沿著虛線切");
       }
@@ -4307,6 +4377,7 @@ function FillingMaker({
     if (!e.isPrimary) return;
     const r = s.current;
     if (!r.busy && r.grab) now() === "oil" ? addOil() : now() === "powder" ? addPowder() : placeStrip(); // 點一下也可以
+    else if (!r.busy && r.last && r.far < 10 && /stir|fold|blend|toss|cut/.test(now()) && (now() !== "cut" || Math.abs(r.from.x - CUT_X) < 70)) nudge();
     r.grab = false;
     r.last = null;
     r.ang = null;
@@ -4314,13 +4385,13 @@ function FillingMaker({
   };
   const wrongPowder = recipe.kind === "mix" && poured && poured !== recipe.powder;
   const HINTS = {
-    toss: "左右慢慢甩鍋，把粉沾均勻",
-    stir: recipe.base + "，繞圈攪拌",
+    toss: "點 5 下慢慢甩，把粉沾均勻",
+    stir: recipe.base + "，點 6 下攪拌",
     powder: wrongPowder ? "糟糕，是" + poured + "！倒掉重來" : filling.name + "要加哪一種粉？",
-    fold: "繞圈把" + recipe.powder + "拌勻",
+    fold: "點 6 下，把" + recipe.powder + "拌勻",
     oil: "把葵花油倒進去",
-    blend: "再繞圈拌勻，做成" + filling.name,
-    cut: "沿著虛線往上推，切下一條乳酪",
+    blend: "再點 6 下，做成" + filling.name,
+    cut: "沿著虛線點 3 下，切下乳酪條",
     place: "把乳酪條放到麵皮上"
   };
   const hint = HINTS[step];
@@ -4560,29 +4631,10 @@ function FillingMaker({
     x: 118 + Math.cos(i * 2.4) * Math.sqrt(i / 26) * 44,
     y: 108 + Math.sin(i * 2.4) * Math.sqrt(i / 26) * 40,
     r: 5
-  })))), step === "toss" && !pos && p === 0 && /*#__PURE__*/React.createElement("g", {
-    className: "mk-sway"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M66 112H170",
-    fill: "none",
-    stroke: "#fff",
-    strokeWidth: 12,
-    strokeLinecap: "round"
-  }), /*#__PURE__*/React.createElement("path", {
-    d: "M66 112H170",
-    fill: "none",
-    stroke: BRAND.guide,
-    strokeWidth: 6,
-    strokeLinecap: "round"
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 174,
-    y: 112,
-    rot: -90
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 62,
-    y: 112,
-    rot: 90
-  })), !pan && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("ellipse", {
+  })))), step === "toss" && !pos && p < 0.3 && /*#__PURE__*/React.createElement(TapMark, {
+    x: 118,
+    y: 104
+  }), !pan && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("ellipse", {
     cx: "134",
     cy: "126",
     rx: "108",
@@ -4711,25 +4763,10 @@ function FillingMaker({
     stroke: "#fff6cf",
     strokeWidth: 3,
     strokeLinecap: "round"
-  }))))), stirring && !pos && p === 0 && /*#__PURE__*/React.createElement("g", {
-    className: "mk-orbit"
-  }, /*#__PURE__*/React.createElement("path", {
-    d: "M126 62a50 50 0 1 1-43 25",
-    fill: "none",
-    stroke: "#fff",
-    strokeWidth: 11,
-    strokeLinecap: "round"
-  }), /*#__PURE__*/React.createElement("path", {
-    d: "M126 62a50 50 0 1 1-43 25",
-    fill: "none",
-    stroke: BRAND.guide,
-    strokeWidth: 5.5,
-    strokeLinecap: "round"
-  }), /*#__PURE__*/React.createElement(ArrowHead, {
-    x: 85,
-    y: 82,
-    rot: 208
-  })), stirring && /*#__PURE__*/React.createElement("g", {
+  }))))), stirring && !pos && p < 0.2 && /*#__PURE__*/React.createElement(TapMark, {
+    x: 112,
+    y: 112
+  }), stirring && /*#__PURE__*/React.createElement("g", {
     transform: "translate(" + sp.x.toFixed(1) + " " + sp.y.toFixed(1) + ") rotate(38)"
   }, /*#__PURE__*/React.createElement("path", {
     d: "M-12-8C-14-26-6-34 0-34s14 8 12 26C11 6 6 14 0 14S-11 6-12-8Z",
@@ -4931,13 +4968,10 @@ function FillingMaker({
       stroke: "#b98f45",
       strokeWidth: 3,
       strokeLinecap: "round"
-    }), !pos && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(GuideArrow, {
-      d: "M226 164V84"
-    }), /*#__PURE__*/React.createElement(ArrowHead, {
-      x: 226,
-      y: 78,
-      rot: 180
-    })), /*#__PURE__*/React.createElement("g", {
+    }), !pos && p < 0.2 && /*#__PURE__*/React.createElement(TapMark, {
+      x: 150,
+      y: 104
+    }), /*#__PURE__*/React.createElement("g", {
       transform: "translate(" + kx.toFixed(1) + " " + ky.toFixed(1) + ")"
     }, /*#__PURE__*/React.createElement("path", {
       d: "M-1 0Q12 12 13 30V60H-1Z",
@@ -5218,7 +5252,7 @@ position:fixed;inset:0;background:#f3c78d;color:var(--ink);font-family:"Roomy Ro
 @keyframes rmFlow{to{stroke-dashoffset:-36}}@keyframes rmSlash{0%{opacity:0;transform:scaleY(.2)}30%{opacity:1}100%{opacity:0;transform:none}}
 @keyframes rmSplitL{to{transform:translateX(-14px) rotate(-3deg)}}@keyframes rmSplitR{to{transform:translateX(14px) rotate(3deg)}}@keyframes rmOrbit{to{transform:rotate(1turn)}}
 .rm-flow{animation:rmFlow 1s linear infinite}.rm-slash{transform-origin:140px 118px;animation:rmSlash .6s ease-out forwards}.rm-split-l{transform-origin:140px 190px;animation:rmSplitL .35s ease-out forwards}.rm-split-r{transform-origin:140px 190px;animation:rmSplitR .35s ease-out forwards}
-.rm-pop{transform-box:fill-box;transform-origin:center;animation:rmPop .45s ease-out}.rm-orbit{transform-origin:132px 122px;animation:rmOrbit 2.4s linear infinite}
+.rm-tapring{transform-box:fill-box;transform-origin:center;animation:rmTapRing 1s ease-out infinite}.rm-tapfinger{animation:rmTapFinger 1s ease-in-out infinite}@keyframes rmTapRing{0%,35%{transform:scale(.5);opacity:0}50%{opacity:1}100%{transform:scale(1.5);opacity:0}}@keyframes rmTapFinger{0%,100%{transform:translateY(9px)}40%{transform:none}}.rm-pop{transform-box:fill-box;transform-origin:center;animation:rmPop .45s ease-out}.rm-orbit{transform-origin:132px 122px;animation:rmOrbit 2.4s linear infinite}
 .rm-end .rm-hero .b0{height:min(92%,210px)}
 @media(max-height:700px){.rm-help>div{padding-top:10px!important;padding-bottom:12px!important}.rm-help p{margin:4px 0!important;font-size:14px}.rm-help ol{gap:4px!important;margin:6px 0!important}.rm-help .rm-say .rm-hint{font-size:15px}.rm-say{height:50px;gap:10px}.rm-say .rm-boss{height:56px;width:45px}.rm-say .rm-hint{padding:5px 12px!important;font-size:16px}.rm-result li .rm-medal{width:22px}.rm-result ul{padding:5px 4px}.rm-praise .rm-medal{width:38px}.rm-end .rm-hero{display:none}.rm-shop{height:180px}.rm-order{top:60px}.rm-bubble{padding:5px 12px 7px 8px;gap:2px 10px}.rm-bubble strong{font-size:17px}.rm-bubble em{font-size:14px}.rm-bubble small{display:none}.rm-points{font-size:36px}.rm-orderpic{width:54px}.rm-steps{height:40px}.rm-table{gap:6px;padding-top:9px}.rm-btn{min-height:48px}.rm-controls{gap:10px}.rm-hint{font-size:17px;padding:5px 16px!important}.rm-sign img{height:46px!important}.rm-final{font-size:50px}.rm-startpanel{padding-top:14px;gap:4px}}
 @media(prefers-reduced-motion:reduce){.rm-root *{animation-duration:.01s!important;animation-iteration-count:1!important}}
@@ -5277,7 +5311,67 @@ position:fixed;inset:0;background:#f3c78d;color:var(--ink);font-family:"Roomy Ro
 `;
 
 // ============================================================
+// 臉書、IG、LINE 的內建瀏覽器：往下滑會收掉視窗、從左緣滑會回上一頁
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Line\//.test(navigator.userAgent);
+const holdWindow = () => {
+  const scrolls = (el, down) => {
+    // 真的能捲的地方照常捲
+    for (; el && el !== document.documentElement; el = el.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1 && (down ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return true;
+    }
+    return false;
+  };
+  let y = 0;
+  const start = e => {
+    const t = e.touches[0],
+      el = e.target;
+    y = t.clientY;
+    if (el.closest("button,a")) return;
+    if (e.cancelable && (el.closest(".rm-stage") || t.clientX < 24)) e.preventDefault();
+  };
+  const move = e => {
+    const el = e.target,
+      now = e.touches[0].clientY;
+    if (e.cancelable && (el.closest(".rm-stage") || !scrolls(el, now > y))) e.preventDefault();
+  };
+  document.addEventListener("touchstart", start, {
+    passive: false
+  });
+  document.addEventListener("touchmove", move, {
+    passive: false
+  });
+  // iPhone：外層頁面捲離頂端，往下拉時就不會被當成要收掉視窗（遊戲是固定全螢幕，畫面不變）
+  let undo = () => {};
+  try {
+    const w = window.parent,
+      d = w.document;
+    if (w !== window && IN_APP && /iPhone|iPad/.test(navigator.userAgent) && d.getElementById("rg-frame")) {
+      const css = d.createElement("style");
+      css.textContent = "html.rg-on.rg-lift,html.rg-on.rg-lift body{overflow:visible!important;height:auto!important}html.rg-on.rg-lift body{min-height:calc(100vh + 400px)!important}";
+      d.head.appendChild(css);
+      d.documentElement.classList.add("rg-lift");
+      const hold = () => {
+        if (w.scrollY < 60 || w.scrollY > 260) w.scrollTo(0, 150);
+      };
+      hold();
+      w.addEventListener("scroll", hold);
+      w.addEventListener("resize", hold);
+      undo = () => {
+        w.removeEventListener("scroll", hold);
+        w.removeEventListener("resize", hold);
+        css.remove();
+        d.documentElement.classList.remove("rg-lift");
+      };
+    }
+  } catch {/* 外層是別的網站 */}
+  return () => {
+    document.removeEventListener("touchstart", start);
+    document.removeEventListener("touchmove", move);
+    undo();
+  };
+};
 function App() {
+  useEffect(holdWindow, []);
   const [screen, setScreen] = useState("start");
   const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
   const [score, setScore] = useState(0);
@@ -5394,7 +5488,9 @@ function App() {
     pinchedAt: 0,
     joinAcc: 0,
     pinchStart: null,
-    startX: 0
+    startX: 0,
+    startY: 0,
+    far: 0
   });
   const lockUntil = useRef(0);
   useInterrupt(() => {
@@ -5891,6 +5987,8 @@ function App() {
     s.last = p;
     s.lastAngle = null;
     s.startX = p.x;
+    s.startY = p.y;
+    s.far = 0;
     s.rolled = false;
     s.wrapAcc = 0;
     s.wrapBack = 0;
@@ -5967,6 +6065,61 @@ function App() {
       }, 1200);
     }
   };
+  const finishCut = () => {
+    setCutDone(true);
+    Sound.sfx("cut");
+    lockUntil.current = gameNow() + 900;
+    showPraise("切得好準！");
+    later(() => {
+      setKnife(null);
+      setRoundReady(true);
+    }, 850);
+  };
+  const finishJoin = () => {
+    lockUntil.current = gameNow() + 700;
+    showPraise("包住了！");
+    later(() => setFillStage(5), 700);
+  };
+  // 點一下做一段：切麵團 3 下、接合 4 下
+  const glide = (from, to, set, end) => {
+    const t0 = gameNow();
+    lockUntil.current = t0 + 230;
+    const tick = () => {
+      if (stepRef.current !== step) return;
+      const k = clamp01((gameNow() - t0) / 220);
+      set(lerp(from, to, 1 - (1 - k) * (1 - k)));
+      if (k < 1) gameFrame(tick);else end();
+    };
+    gameFrame(tick);
+  };
+  const tapCut = () => {
+    const s = g.current,
+      from = clamp01(s.cutAcc / GESTURE.cutDistance);
+    s.cutAcc += GESTURE.cutDistance / 3 + 0.1;
+    const to = clamp01(s.cutAcc / GESTURE.cutDistance);
+    Sound.sfx("rub");
+    buzz(14);
+    glide(from, to, v => {
+      setCutTrail(v);
+      setKnife({
+        x: 140,
+        y: 48 + 142 * v
+      });
+    }, () => {
+      if (to >= 1) finishCut();else setKnife(null);
+    });
+  };
+  const tapJoin = () => {
+    const s = g.current,
+      from = clamp01(s.joinAcc / GESTURE.joinDistance);
+    s.joinAcc += GESTURE.joinDistance / 4 + 0.1;
+    const to = clamp01(s.joinAcc / GESTURE.joinDistance);
+    Sound.sfx("squish");
+    buzz(14);
+    glide(from, to, setJoinP, () => {
+      if (to >= 1) finishJoin();
+    });
+  };
   const onPtrMove = e => {
     if (!ptrs.current.has(e.pointerId)) return;
     const p = toSvg(e.clientX, e.clientY);
@@ -5979,6 +6132,7 @@ function App() {
     const last = s.last ?? p;
     const dx = p.x - last.x;
     const dy = p.y - last.y;
+    s.far = Math.max(s.far, Math.hypot(p.x - s.startX, p.y - s.startY));
     if (step === "divide" && !cutDone) {
       // 切割：刀跟著手指；沿著切線（x≈140）滑動才累積
       setKnife({
@@ -5988,7 +6142,7 @@ function App() {
       const nearLine = Math.abs(p.x - 140) <= GESTURE.cutTolerance && Math.abs(last.x - 140) <= GESTURE.cutTolerance + 20;
       if (nearLine) cutOff.current = Math.max(cutOff.current, Math.abs(p.x - 140));
       if (nearLine) s.cutAcc += Math.abs(dy) + Math.abs(dx) * 0.3;
-      if (Math.abs(p.x - 140) > 40 && s.cutAcc > 10) {
+      if (Math.abs(p.x - 140) > 40 && s.cutAcc > 10 && s.far > 14) {
         s.cutAcc = 0;
         cutOff.current = 0;
         setCutTrail(0);
@@ -5997,16 +6151,7 @@ function App() {
       }
       const prog = clamp01(s.cutAcc / GESTURE.cutDistance);
       setCutTrail(prog);
-      if (prog >= 1) {
-        setCutDone(true);
-        Sound.sfx("cut");
-        lockUntil.current = gameNow() + 900;
-        showPraise("切得好準！");
-        later(() => {
-          setKnife(null);
-          setRoundReady(true);
-        }, 850);
-      }
+      if (prog >= 1) finishCut();
     } else if (step === "divide" && cutDone && roundReady && roundP < 1) {
       // 滾圓：繞著麵團中心畫圈，累積角度
       const cx = 132;
@@ -6063,11 +6208,7 @@ function App() {
       }
       const prog = clamp01(s.joinAcc / GESTURE.joinDistance);
       setJoinP(prog);
-      if (prog >= 1) {
-        lockUntil.current = gameNow() + 700;
-        showPraise("包住了！");
-        later(() => setFillStage(5), 700);
-      }
+      if (prog >= 1) finishJoin();
     }
     if (Math.hypot(dx, dy) > 1.5 && step === "fill" && fillStage === 2) Sound.sfx("rub", 0.17);
     s.last = p;
@@ -6085,6 +6226,9 @@ function App() {
       s.pinTo = null;
       s.wrapBack = 0;
       if (step === "divide" && !cutDone) setKnife(null);
+      if (e.type === "pointerup" && s.far < 10 && !ruinedRef.current && gameNow() >= lockUntil.current) {
+        if (step === "divide" && !cutDone && Math.abs(s.startX - 140) < 80) tapCut();else if (step === "fill" && fillStage === 2 && joinP < 1) tapJoin();
+      }
     }
   };
   const gestureProps = {
@@ -6250,7 +6394,7 @@ function App() {
     }, "開始開店"), /*#__PURE__*/React.createElement("button", {
       className: "rm-btn rm-btn-ghost",
       onClick: () => setShowHelp(true)
-    }, "怎麼玩"), /*#__PURE__*/React.createElement("small", null, best > 0 ? "本次最高分 " + best : "一輪 " + ROUND_SECONDS + " 秒", "・v33"))), showHelp && /*#__PURE__*/React.createElement("div", {
+    }, "怎麼玩"), /*#__PURE__*/React.createElement("small", null, best > 0 ? "本次最高分 " + best : "一輪 " + ROUND_SECONDS + " 秒", "・v34"))), showHelp && /*#__PURE__*/React.createElement("div", {
       className: "rm-help",
       role: "dialog",
       "aria-label": "怎麼玩"
@@ -6324,22 +6468,22 @@ function App() {
   let progress = null;
   if (step === "flavor") hint = "客人要哪一種麵團？";
   if (step === "divide") {
-    hint = !cutDone ? "沿著虛線往下滑，切開麵團" : !roundReady ? "切好了！" : roundP < 1 ? "點 6 下或繞圈，把它滾圓" : "滾圓了！";
+    hint = !cutDone ? "沿著虛線點 3 下，切開麵團" : !roundReady ? "切好了！" : roundP < 1 ? "點 6 下，把它滾圓" : "滾圓了！";
     progress = !cutDone || !roundReady ? cutTrail : roundP;
   }
   if (step === "flatten") {
-    hint = flatP < 1 ? "點 6 下或上下推，擀平它" : "擀平了！";
+    hint = flatP < 1 ? "點 6 下，擀平它" : "擀平了！";
     progress = flatP;
   }
   if (step === "fill") {
-    hint = fillStage === 0 ? "客人要包什麼內餡？" : fillStage === 1 ? wrapP < 1 ? "一下一下往下捲 " + Math.min(GESTURE.wrapRolls, Math.round(wrapP * GESTURE.wrapRolls)) + " / " + GESTURE.wrapRolls : "捲好了！" : fillStage === 4 ? pressP < 1 ? "點 6 下或上下推，擀開邊邊" : "擀開了！" : fillStage === 5 ? pinches < PINCHES ? "點圈圈捏緊接縫 " + pinches + " / " + PINCHES : "捏好了！" : joinP < 1 ? "兩端由上往下彎，包起來接好" : "接好了！";
+    hint = fillStage === 0 ? "客人要包什麼內餡？" : fillStage === 1 ? wrapP < 1 ? "點一下捲一圈 " + Math.min(GESTURE.wrapRolls, Math.round(wrapP * GESTURE.wrapRolls)) + " / " + GESTURE.wrapRolls : "捲好了！" : fillStage === 4 ? pressP < 1 ? "點 6 下，擀開邊邊" : "擀開了！" : fillStage === 5 ? pinches < PINCHES ? "點圈圈捏緊接縫 " + pinches + " / " + PINCHES : "捏好了！" : joinP < 1 ? "點 4 下，把兩端接起來" : "接好了！";
     progress = fillStage === 1 ? wrapP : fillStage === 4 ? pressP : fillStage === 5 ? pinches / PINCHES : fillStage === 2 ? joinP : null;
   }
   if (step === "proof") {
     hint = proofDone ? "發得剛剛好，胖嘟嘟！" : "發酵中…數到 " + proofTarget + " 秒就拿出來";
   }
   if (step === "top" && topping) {
-    hint = topP < 1 ? topping.verb + "，讓黃點消失" : "鋪得好漂亮！";
+    hint = topP < 1 ? "點黃點，" + topping.verb : "鋪得好漂亮！";
     progress = topP;
   }
   if (step === "boil") hint = !boilResult ? "指針到「剛好」就撈起來" : boilResult === "perfect" ? "燙得剛剛好，表面亮亮的！" : boilResult === "over" ? "時間差一點點，還可以" : "時間沒抓準，口感差一點";
